@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <title>Lista</title>
+  <meta name="description" content="Lista de compras, estoque e histórico de preços." />
+  <meta name="theme-color" content="#FFFFFF" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Lista" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232F3437'/%3E%3Crect x='14' y='16' width='12' height='12' rx='3' fill='none' stroke='%23FFFFFF' stroke-width='3'/%3E%3Cpath d='M17 22l2.2 2.2L23.5 19.5' fill='none' stroke='%23FFFFFF' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cline x1='32' y1='22' x2='50' y2='22' stroke='%23FFFFFF' stroke-width='3.2' stroke-linecap='round'/%3E%3Crect x='14' y='36' width='12' height='12' rx='3' fill='none' stroke='%23A8A7A2' stroke-width='3'/%3E%3Cline x1='32' y1='42' x2='46' y2='42' stroke='%23A8A7A2' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="header">
+      <div class="header-top">
+        <div class="brand">
+          <svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true">
+            <rect width="64" height="64" rx="16" fill="#2F3437"/>
+            <rect x="14" y="16" width="12" height="12" rx="3" fill="none" stroke="#FFFFFF" stroke-width="3"/>
+            <path d="M17 22l2.2 2.2L23.5 19.5" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="32" y1="22" x2="50" y2="22" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/>
+            <rect x="14" y="36" width="12" height="12" rx="3" fill="none" stroke="#A8A7A2" stroke-width="3"/>
+            <line x1="32" y1="42" x2="46" y2="42" stroke="#A8A7A2" stroke-width="3.2" stroke-linecap="round"/>
+          </svg>
+          <h1>Lista</h1>
+        </div>
+        <div class="header-actions">
+          <button class="icon-btn hidden" id="btn-uncheck-all" title="Desmarcar" aria-label="Desmarcar">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+              <path d="M3 3v5h5"/>
+            </svg>
+          </button>
+          <button class="icon-btn" id="btn-theme" title="Tema" aria-label="Tema">
+            <svg id="icon-theme" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <nav class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="list" role="tab" aria-selected="true">
+          Lista <span class="tab-count" id="count-list">0</span>
+        </button>
+        <button class="tab-btn" data-tab="stock" role="tab" aria-selected="false">
+          Estoque <span class="tab-count" id="count-stock">0</span>
+        </button>
+        <button class="tab-btn" data-tab="reports" role="tab" aria-selected="false">
+          Gastos
+        </button>
+      </nav>
+    </header>
+
+    <main class="main" id="view-root"></main>
+  </div>
+
+  <!-- Bottom Sticky Bar (Lista only) -->
+  <div class="bottom-wrap hidden" id="bottom-wrap">
+    <div class="bottom-bar">
+      <div class="cart-info">
+        <span class="cart-top">
+          <span id="cart-count">0/0</span>
+          <span id="cart-forecast"></span>
+        </span>
+        <span class="cart-sum" id="cart-total">R$ 0,00</span>
+      </div>
+      <button class="btn-close-trip" id="btn-open-close" disabled>Fechar</button>
+    </div>
+  </div>
+
+  <!-- Sheet: Product Wizard (3 steps) -->
+  <div class="backdrop" id="modal-product" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true">
+      <div class="handle"></div>
+      <div class="sheet-head">
+        <div class="sheet-title-wrap">
+          <h2 class="sheet-title" id="prod-modal-title">Novo</h2>
+          <button type="button" class="tip-btn" data-tip="Defina quanto você tem e quanto precisa. A diferença vai direto para a Lista.">?</button>
+        </div>
+        <button class="icon-btn-sm" data-close="modal-product" aria-label="Fechar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="steps-bar">
+        <div class="step-seg" id="seg-1"></div>
+        <div class="step-seg" id="seg-2"></div>
+        <div class="step-seg" id="seg-3"></div>
+      </div>
+
+      <div id="prod-step-1">
+        <div class="field">
+          <div class="label-row"><label class="field-label" for="prod-name">Produto</label></div>
+          <input class="input" id="prod-name" type="text" placeholder="Ex: Arroz" autocomplete="off" />
+        </div>
+        <div class="field">
+          <div class="label-row">
+            <span class="field-label">Categoria</span>
+            <button type="button" class="tip-btn" data-tip="Agrupa os itens na Lista e nos relatórios.">?</button>
+          </div>
+          <div class="chip-wrap" id="prod-cat-chips"></div>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn btn-danger hidden" id="btn-prod-delete">Excluir</button>
+          <button type="button" class="btn btn-dark" id="btn-step1-next">Avançar</button>
+        </div>
+      </div>
+
+      <div id="prod-step-2" class="hidden">
+        <div class="field">
+          <div class="label-row"><span class="field-label">Unidade</span></div>
+          <div class="chip-wrap" id="prod-unit-chips"></div>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn btn-soft" id="btn-step2-back">Voltar</button>
+          <button type="button" class="btn btn-dark" id="btn-step2-next">Avançar</button>
+        </div>
+      </div>
+
+      <div id="prod-step-3" class="hidden">
+        <div class="grid-2">
+          <div class="field">
+            <div class="label-row"><span class="field-label">Estoque</span></div>
+            <div class="stepper">
+              <button type="button" id="stock-dec">−</button>
+              <input id="prod-stock" type="number" step="any" min="0" value="0" />
+              <button type="button" id="stock-inc">+</button>
+            </div>
+          </div>
+          <div class="field">
+            <div class="label-row"><span class="field-label">Necessário</span></div>
+            <div class="stepper">
+              <button type="button" id="need-dec">−</button>
+              <input id="prod-need" type="number" step="any" min="0" value="1" />
+              <button type="button" id="need-inc">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="summary-pill">
+          <span>Comprar</span>
+          <strong id="prod-diff-preview">1 un</strong>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn btn-soft" id="btn-step3-back">Voltar</button>
+          <button type="button" class="btn btn-dark" id="btn-prod-save">Salvar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sheet: Categories CRUD -->
+  <div class="backdrop" id="modal-cats" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true">
+      <div class="handle"></div>
+      <div class="sheet-head">
+        <div class="sheet-title-wrap">
+          <h2 class="sheet-title">Categorias</h2>
+          <button type="button" class="tip-btn" data-tip="Categorias com produtos exigem mover os itens antes de excluir.">?</button>
+        </div>
+        <button class="icon-btn-sm" data-close="modal-cats" aria-label="Fechar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form class="inline-add" id="form-cat-add">
+        <input class="input" id="cat-new-name" type="text" placeholder="Nova categoria" autocomplete="off" />
+        <button type="submit" class="btn-primary-sm">Add</button>
+      </form>
+      <div class="card-list" id="cats-list"></div>
+    </div>
+  </div>
+
+  <!-- Sheet: Move Items Before Delete Category -->
+  <div class="backdrop" id="modal-cat-move" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true">
+      <div class="handle"></div>
+      <div class="sheet-head">
+        <h2 class="sheet-title" id="cat-move-title">Mover</h2>
+        <button class="icon-btn-sm" data-close="modal-cat-move" aria-label="Fechar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="field">
+        <div class="label-row"><span class="field-label">Destino</span></div>
+        <div class="chip-wrap" id="cat-move-targets"></div>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-soft" data-close="modal-cat-move">Voltar</button>
+        <button type="button" class="btn btn-dark" id="btn-confirm-cat-move">Mover</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sheet: Price & Qty on Shelf -->
+  <div class="backdrop" id="modal-price" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true">
+      <div class="handle"></div>
+      <div class="sheet-head">
+        <div class="sheet-title-wrap">
+          <h2 class="sheet-title" id="price-title">Preço</h2>
+          <button type="button" class="tip-btn" data-tip="Use Unitário para valor por unidade/kg ou Total para o pacote fechado.">?</button>
+        </div>
+        <button class="icon-btn-sm" data-close="modal-price" aria-label="Fechar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="field">
+        <div class="sub-tabs" id="price-mode-tabs">
+          <button type="button" class="sub-tab active" data-mode="unit">Unitário</button>
+          <button type="button" class="sub-tab" data-mode="total">Total</button>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <div class="label-row"><span class="field-label" id="price-qty-lbl">Qtd</span></div>
+          <div class="stepper">
+            <button type="button" id="pqty-dec">−</button>
+            <input id="price-qty" type="number" step="any" min="0" />
+            <button type="button" id="pqty-inc">+</button>
+          </div>
+        </div>
+        <div class="field">
+          <div class="label-row"><label class="field-label" for="price-val">R$</label></div>
+          <input class="input num" id="price-val" type="text" inputmode="decimal" placeholder="0,00" />
+        </div>
+      </div>
+      <div class="summary-pill">
+        <span id="price-sub-lbl">Subtotal</span>
+        <strong id="price-sub-val">R$ 0,00</strong>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-soft" id="btn-price-skip">Pular</button>
+        <button type="button" class="btn btn-dark" id="btn-price-confirm">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sheet: Close Trip Summary -->
+  <div class="backdrop" id="modal-close-trip" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true">
+      <div class="handle"></div>
+      <div class="sheet-head">
+        <h2 class="sheet-title">Fechar</h2>
+        <button class="icon-btn-sm" data-close="modal-close-trip" aria-label="Fechar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="summary-pill">
+        <span id="close-count-lbl">0 itens</span>
+        <strong id="close-total-lbl">R$ 0,00</strong>
+      </div>
+      <div id="close-items-list" style="max-height: 220px; overflow-y: auto; margin-bottom: 12px;"></div>
+      <div class="actions">
+        <button type="button" class="btn btn-soft" data-close="modal-close-trip">Voltar</button>
+        <button type="button" class="btn btn-dark" id="btn-trip-confirm">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sheet: Trip Receipt Detail -->
+  <div class="backdrop" id="modal-trip-detail" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true">
+      <div class="handle"></div>
+      <div class="sheet-head">
+        <h2 class="sheet-title" id="detail-title">Geral</h2>
+        <button class="icon-btn-sm" data-close="modal-trip-detail" aria-label="Fechar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="summary-pill">
+        <span id="detail-meta"></span>
+        <strong id="detail-total"></strong>
+      </div>
+      <div id="detail-items"></div>
+    </div>
+  </div>
+
+  <!-- Tooltip & Toast -->
+  <div class="tooltip-pop" id="tooltip-pop" role="tooltip"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
